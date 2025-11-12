@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspiration Portal</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+  color: #fff;
+  transition: background 1s;
+}
+h1 {
+  font-size: 3em;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+  z-index: 10;
+  position: relative;
+}
+.quote-box {
+  background: rgba(255,255,255,0.2);
+  padding: 20px 30px;
+  border-radius: 15px;
+  text-align: center;
+  max-width: 600px;
+  margin-bottom: 20px;
+  font-size: 1.5em;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  backdrop-filter: blur(5px);
+  z-index: 10;
+  position: relative;
+}
+.buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 10;
+  position: relative;
+}
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+button:hover { transform: scale(1.1); }
+.happy     { background: #FFD93D; color: #333; }
+.calm      { background: #1DD1A1; color: #fff; }
+.focus     { background: #576574; color: #fff; }
+.motivated { background: #FF6B6B; color: #fff; }
+.relaxed   { background: #54a0ff; color: #fff; }
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<h1>Inspiration Portal</h1>
+<div class="quote-box" id="quote">Click an emotion to see inspiration!</div>
+<div class="buttons">
+  <button class="happy"     onclick="generateQuote('happy')">Happy 🌞</button>
+  <button class="calm"      onclick="generateQuote('calm')">Calm 🌊</button>
+  <button class="focus"     onclick="generateQuote('focus')">Focus 💡</button>
+  <button class="motivated" onclick="generateQuote('motivated')">Motivated 🚀</button>
+  <button class="relaxed"   onclick="generateQuote('relaxed')">Relaxed 🌿</button>
+</div>
+
+<canvas id="animation"></canvas>
+
+<script>
+const quoteBox = document.getElementById('quote');
+const canvas = document.getElementById('animation');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+const quotes = {
+  happy:      ["Happiness is a warm cup of coffee. ☕","Smile, it’s contagious! 😄","Joy is in little things. 🌸"],
+  calm:       ["Peace comes from within. 🧘","Take a deep breath, relax. 🌿","Let go of what you cannot control. 🌊"],
+  focus:      ["Focus on what matters most. 💡","One step at a time. 🏃","Your concentration creates results. 📈"],
+  motivated:  ["Dream big, act bigger. 🚀","Push yourself, no one else will. 💪","Success comes after hard work. 🏆"],
+  relaxed:    ["Slow down, enjoy the moment. 🌸","Relaxation is the key to clarity. 🛀","Peaceful mind, peaceful life. 🌿"]
+};
+
+function emotionColor(emotion) {
+  if(emotion==='happy')      return '#FFD93D';
+  if(emotion==='calm')       return '#1DD1A1';
+  if(emotion==='focus')      return '#576574';
+  if(emotion==='motivated')  return '#FF6B6B';
+  if(emotion==='relaxed')    return '#54a0ff';
+  return '#fff';
+}
+
+function generateQuote(emotion) {
+  document.body.style.background = emotionColor(emotion);
+  const qArr = quotes[emotion];
+  quoteBox.innerText = qArr[Math.floor(Math.random()*qArr.length)];
+  
+  particles = [];
+  for(let i=0;i<200;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      size: Math.random()*8+2,
+      dx: (Math.random()-0.5)*4,
+      dy: (Math.random()-0.5)*4,
+      color: emotionColor(emotion),
+      emoji: getEmoji(emotion)
+    });
+  }
+}
+
+function getEmoji(emotion) {
+  switch(emotion) {
+    case 'happy': return '😄';
+    case 'calm': return '🌊';
+    case 'focus': return '💡';
+    case 'motivated': return '🚀';
+    case 'relaxed': return '🌿';
+    default: return '✨';
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.font = `${p.size*2}px Arial`;
+    ctx.fillText(p.emoji,p.x,p.y);
+    p.x += p.dx; p.y += p.dy;
+    if(p.x<0||p.x>canvas.width)  p.dx*=-1;
+    if(p.y<0||p.y>canvas.height) p.dy*=-1;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
